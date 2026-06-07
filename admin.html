@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理画面 — Salon Training Hub</title>
+<style>
+  :root {
+    --primary:#1a1a1a; --accent:#c9a96e; --accent-light:#f5edd8; --bg:#f8f7f5;
+    --text:#2d2d2d; --muted:#888; --border:#e3ded6; --danger:#e53935; --ok:#4caf50;
+  }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { font-family:-apple-system,'Hiragino Kaku Gothic ProN','Noto Sans JP',sans-serif; background:var(--bg); color:var(--text); }
+  header {
+    background:var(--primary); color:#fff; padding:0 20px; height:58px;
+    display:flex; align-items:center; justify-content:space-between; position:sticky; top:0; z-index:50;
+  }
+  .logo { font-size:16px; font-weight:700; letter-spacing:.04em; }
+  .logo span { color:var(--accent); }
+  .logo small { color:#b8b4ad; font-weight:500; font-size:12px; margin-left:6px; }
+  .top-actions { display:flex; gap:8px; align-items:center; }
+  .btn { padding:8px 14px; border-radius:8px; border:none; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit; }
+  .btn-primary { background:var(--accent); color:var(--primary); }
+  .btn-ghost { background:transparent; color:#fff; border:1.5px solid rgba(255,255,255,.3); }
+  .btn-sm { padding:5px 10px; font-size:12px; border-radius:6px; }
+  .btn-line { background:#fff; color:var(--text); border:1.5px solid var(--border); }
+  .btn-danger { background:#fff; color:var(--danger); border:1.5px solid #f3c1c0; }
+
+  .wrap { max-width:980px; margin:0 auto; padding:18px 16px 80px; }
+
+  .banner {
+    background:#fff7e6; border:1px solid #f0d9a8; color:#8a6d1f; border-radius:10px;
+    padding:11px 14px; font-size:13px; margin-bottom:16px; display:none; line-height:1.6;
+  }
+  .banner.show { display:block; }
+
+  details.settings {
+    background:#fff; border:1px solid var(--border); border-radius:12px; margin-bottom:18px; overflow:hidden;
+  }
+  details.settings > summary {
+    list-style:none; cursor:pointer; padding:14px 16px; font-weight:700; font-size:14px;
+    display:flex; align-items:center; justify-content:space-between;
+  }
+  details.settings > summary::-webkit-details-marker { display:none; }
+  details.settings > summary::after { content:'▾'; color:var(--muted); }
+  details.settings[open] > summary::after { content:'▴'; }
+  .settings-body { padding:0 16px 16px; }
+
+  .toolbar { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  .toolbar h2 { font-size:15px; font-weight:700; }
+  .toolbar .count { color:var(--muted); font-size:13px; font-weight:500; margin-left:6px; }
+
+  .list { display:flex; flex-direction:column; gap:8px; }
+  .row {
+    background:#fff; border:1px solid var(--border); border-radius:10px; padding:10px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .row-thumb {
+    width:84px; height:48px; border-radius:6px; flex-shrink:0; background:#ddd;
+    position:relative; overflow:hidden; display:flex; align-items:center; justify-content:center; font-size:18px; color:#fff;
+  }
+  .row-thumb img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .row-main { flex:1; min-width:0; }
+  .row-title { font-size:13.5px; font-weight:700; line-height:1.35; margin-bottom:3px; }
+  .row-sub { font-size:11.5px; color:var(--muted); display:flex; gap:8px; flex-wrap:wrap; }
+  .pill { background:var(--accent-light); color:var(--primary); border-radius:10px; padding:1px 8px; font-size:11px; font-weight:700; }
+  .row-actions { display:flex; gap:6px; flex-shrink:0; }
+
+  /* form fields */
+  label.f { display:block; margin-bottom:13px; }
+  label.f .lab { display:block; font-size:12px; font-weight:700; color:#555; margin-bottom:5px; }
+  label.f .req { color:var(--danger); }
+  input[type=text], textarea, select {
+    width:100%; padding:9px 11px; border:1.5px solid var(--border); border-radius:8px;
+    font-size:14px; font-family:inherit; outline:none; background:#fff; color:var(--text);
+  }
+  input:focus, textarea:focus, select:focus { border-color:var(--accent); }
+  textarea { resize:vertical; min-height:80px; line-height:1.6; }
+  .field-hint { font-size:11px; color:var(--muted); margin-top:4px; }
+  .field-row { display:flex; gap:12px; }
+  .field-row > * { flex:1; }
+  .check { display:flex; align-items:center; gap:8px; font-size:14px; }
+  .check input { width:auto; }
+
+  /* edit overlay */
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:100; display:none; align-items:flex-start; justify-content:center; padding:24px 16px; overflow-y:auto; }
+  .overlay.open { display:flex; }
+  .sheet { background:#fff; border-radius:14px; width:100%; max-width:560px; padding:20px; }
+  .sheet h3 { font-size:16px; font-weight:700; margin-bottom:16px; }
+  .sheet-actions { display:flex; gap:10px; margin-top:8px; }
+  .sheet-actions .btn { flex:1; padding:12px; }
+
+  .hidden-file { display:none; }
+  .empty { text-align:center; color:var(--muted); padding:40px; font-size:14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Salon <span>Training</span> Hub <small>管理画面</small></div>
+  <div class="top-actions">
+    <button class="btn btn-ghost btn-sm" id="importBtn">読み込み</button>
+    <a class="btn btn-ghost btn-sm" href="index.html" target="_blank">プレビュー ↗</a>
+    <button class="btn btn-primary btn-sm" id="exportBtn">videos.js を書き出す</button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="banner" id="banner">
+    変更はまだこの画面の中だけです。<b>「videos.js を書き出す」</b>を押してダウンロードし、サーバー上の <b>videos.js</b> を置き換えると公開サイトに反映されます。
+  </div>
+
+  <details class="settings">
+    <summary>サイト設定（タイトル・パスワード）</summary>
+    <div class="settings-body">
+      <label class="f">
+        <span class="lab">サイトタイトル</span>
+        <input type="text" id="setTitle">
+      </label>
+      <label class="f">
+        <span class="lab">ヘッダーの丸バッジ文字（1文字）</span>
+        <input type="text" id="setBadge" maxlength="2" style="max-width:120px">
+      </label>
+      <label class="f">
+        <span class="lab">共通パスワードの変更</span>
+        <input type="text" id="setPass" placeholder="変更する場合のみ入力（空欄なら現状維持）">
+        <div class="field-hint" id="passHint"></div>
+      </label>
+    </div>
+  </details>
+
+  <div class="toolbar">
+    <h2>動画一覧 <span class="count" id="count"></span></h2>
+    <button class="btn btn-primary btn-sm" id="addBtn">＋ 新規追加</button>
+  </div>
+
+  <div class="list" id="list"></div>
+</div>
+
+<!-- Edit sheet -->
+<div class="overlay" id="overlay">
+  <div class="sheet">
+    <h3 id="sheetTitle">動画を追加</h3>
+    <label class="f">
+      <span class="lab">タイトル <span class="req">*</span></span>
+      <input type="text" id="fTitle">
+    </label>
+    <div class="field-row">
+      <label class="f">
+        <span class="lab">カテゴリ</span>
+        <select id="fCategory"></select>
+      </label>
+      <label class="f">
+        <span class="lab">レベル</span>
+        <select id="fLevel"></select>
+      </label>
+    </div>
+    <div class="field-row">
+      <label class="f">
+        <span class="lab">講師名</span>
+        <input type="text" id="fInstructor">
+      </label>
+      <label class="f">
+        <span class="lab">再生時間</span>
+        <input type="text" id="fDuration" placeholder="例: 18:32">
+      </label>
+    </div>
+    <label class="f">
+      <span class="lab">YouTube URL または 動画ID</span>
+      <input type="text" id="fYoutube" placeholder="https://youtu.be/xxxxxxxxxxx">
+      <div class="field-hint" id="ytHint">限定公開のURLでもOK。貼り付けると自動でIDを取り出します。</div>
+    </label>
+    <label class="f">
+      <span class="lab">タグ（カンマ区切り）</span>
+      <input type="text" id="fTags" placeholder="例: ショート, ボブ, 基本">
+    </label>
+    <label class="f check">
+      <input type="checkbox" id="fNew"> NEW バッジを表示する
+    </label>
+    <label class="f">
+      <span class="lab">概要</span>
+      <textarea id="fDesc"></textarea>
+    </label>
+    <div class="sheet-actions">
+      <button class="btn btn-line" id="cancelBtn">キャンセル</button>
+      <button class="btn btn-primary" id="saveBtn">保存</button>
+    </div>
+  </div>
+</div>
+
+<input type="file" id="fileInput" class="hidden-file" accept=".js,.json,text/javascript,application/json">
+
+<script src="videos.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+function cyrb53(str, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+
+// working copy of data
+let data = JSON.parse(JSON.stringify(window.SALON_DATA || {
+  settings:{ siteTitle:'Salon Training Hub', brandInitial:'S', passwordHash:cyrb53('salon123'),
+    categories:[{key:'cut',label:'カット',emoji:'✂️',color:'#667eea'}],
+    hairTypes:['ショート','ボブ','ミディアム','ロング'],
+    levels:[{key:'beginner',label:'初級'},{key:'middle',label:'中級'},{key:'advanced',label:'上級'}] },
+  videos:[]
+}));
+let dirty = false;
+let editingId = null;  // null = new
+
+const CAT_BY = () => Object.fromEntries(data.settings.categories.map(c=>[c.key,c]));
+const LEVEL_BY = () => Object.fromEntries(data.settings.levels.map(l=>[l.key,l]));
+
+// refs
+const $ = id => document.getElementById(id);
+const listEl = $('list'), countEl = $('count'), banner = $('banner');
+const overlay = $('overlay');
+
+// settings inputs
+$('setTitle').value = data.settings.siteTitle || '';
+$('setBadge').value = data.settings.brandInitial || '';
+$('passHint').textContent = '現在のパスワードは安全のため表示できません（書き出し時に新しいものへ更新されます）。';
+['setTitle','setBadge'].forEach(id => $(id).addEventListener('input', markDirty));
+$('setPass').addEventListener('input', markDirty);
+
+function markDirty(){ dirty = true; banner.classList.add('show'); }
+
+// build selects in form
+function buildSelects() {
+  $('fCategory').innerHTML = data.settings.categories.map(c=>`<option value="${c.key}">${c.label}</option>`).join('');
+  $('fLevel').innerHTML = data.settings.levels.map(l=>`<option value="${l.key}">${l.label}</option>`).join('');
+}
+
+// ── YouTube ID parser ─────────────────────────────────────────
+function parseYouTube(input) {
+  if (!input) return '';
+  input = input.trim();
+  // raw ID (11 chars, no slashes/spaces)
+  if (/^[A-Za-z0-9_-]{11}$/.test(input)) return input;
+  let m;
+  m = input.match(/[?&]v=([A-Za-z0-9_-]{11})/);            if (m) return m[1];
+  m = input.match(/youtu\.be\/([A-Za-z0-9_-]{11})/);        if (m) return m[1];
+  m = input.match(/\/embed\/([A-Za-z0-9_-]{11})/);          if (m) return m[1];
+  m = input.match(/\/shorts\/([A-Za-z0-9_-]{11})/);         if (m) return m[1];
+  m = input.match(/\/live\/([A-Za-z0-9_-]{11})/);           if (m) return m[1];
+  m = input.match(/([A-Za-z0-9_-]{11})/);                   if (m) return m[1];
+  return '';
+}
+
+// ── Render list ───────────────────────────────────────────────
+function render() {
+  countEl.textContent = `（${data.videos.length}件）`;
+  if (!data.videos.length) { listEl.innerHTML = '<div class="empty">まだ動画がありません。「＋ 新規追加」から登録してください。</div>'; return; }
+  const cb = CAT_BY(), lb = LEVEL_BY();
+  listEl.innerHTML = data.videos.map(v => {
+    const cat = cb[v.category] || {};
+    const img = v.youtubeId ? `<img src="https://i.ytimg.com/vi/${v.youtubeId}/hqdefault.jpg" onerror="this.style.display='none'">` : '';
+    return `<div class="row">
+      <div class="row-thumb" style="background:${cat.color||'#999'}">${cat.emoji||'🎬'}${img}</div>
+      <div class="row-main">
+        <div class="row-title">${esc(v.title)||'(無題)'}</div>
+        <div class="row-sub">
+          <span class="pill">${cat.label||v.category||'-'}</span>
+          <span>${(lb[v.level]||{}).label||v.level||''}</span>
+          <span>${v.instructor||''}</span>
+          <span>${v.duration||''}</span>
+          ${v.youtubeId?'':'<span style="color:#e53935">⚠ 動画未設定</span>'}
+          ${v.isNew?'<span style="color:#e91e63;font-weight:700">NEW</span>':''}
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-line btn-sm" onclick="editVideo(${v.id})">編集</button>
+        <button class="btn btn-danger btn-sm" onclick="delVideo(${v.id})">削除</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function esc(s){ return (s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+// ── Add / edit ────────────────────────────────────────────────
+$('addBtn').addEventListener('click', () => openSheet(null));
+window.editVideo = id => openSheet(id);
+window.delVideo = id => {
+  const v = data.videos.find(x=>x.id===id);
+  if (!confirm(`「${v?v.title:''}」を削除しますか？`)) return;
+  data.videos = data.videos.filter(x=>x.id!==id);
+  markDirty(); render();
+};
+
+function openSheet(id) {
+  buildSelects();
+  editingId = id;
+  const v = id!=null ? data.videos.find(x=>x.id===id) : null;
+  $('sheetTitle').textContent = v ? '動画を編集' : '動画を追加';
+  $('fTitle').value = v?.title || '';
+  $('fCategory').value = v?.category || data.settings.categories[0]?.key || '';
+  $('fLevel').value = v?.level || data.settings.levels[0]?.key || '';
+  $('fInstructor').value = v?.instructor || '';
+  $('fDuration').value = v?.duration || '';
+  $('fYoutube').value = v?.youtubeId || '';
+  $('fTags').value = (v?.tags || []).join(', ');
+  $('fNew').checked = !!v?.isNew;
+  $('fDesc').value = v?.desc || '';
+  overlay.classList.add('open');
+  $('fTitle').focus();
+}
+function closeSheet(){ overlay.classList.remove('open'); editingId=null; }
+$('cancelBtn').addEventListener('click', closeSheet);
+overlay.addEventListener('click', e => { if (e.target===overlay) closeSheet(); });
+
+$('fYoutube').addEventListener('blur', () => {
+  const raw = $('fYoutube').value;
+  const id = parseYouTube(raw);
+  $('ytHint').textContent = id ? `動画ID: ${id} を使用します` : (raw ? 'IDを取り出せませんでした。URLを確認してください。' : '限定公開のURLでもOK。貼り付けると自動でIDを取り出します。');
+});
+
+$('saveBtn').addEventListener('click', () => {
+  const title = $('fTitle').value.trim();
+  if (!title) { alert('タイトルを入力してください'); $('fTitle').focus(); return; }
+  const tags = $('fTags').value.split(/[,、]/).map(s=>s.trim()).filter(Boolean);
+  const obj = {
+    title,
+    category: $('fCategory').value,
+    level: $('fLevel').value,
+    instructor: $('fInstructor').value.trim(),
+    duration: $('fDuration').value.trim(),
+    youtubeId: parseYouTube($('fYoutube').value),
+    tags,
+    isNew: $('fNew').checked,
+    desc: $('fDesc').value.trim()
+  };
+  if (editingId!=null) {
+    const i = data.videos.findIndex(x=>x.id===editingId);
+    data.videos[i] = { ...data.videos[i], ...obj };
+  } else {
+    const nextId = data.videos.reduce((m,v)=>Math.max(m,v.id||0),0) + 1;
+    data.videos.push({ id: nextId, ...obj });
+  }
+  markDirty(); render(); closeSheet();
+});
+
+// ── Import ────────────────────────────────────────────────────
+$('importBtn').addEventListener('click', () => $('fileInput').click());
+$('fileInput').addEventListener('change', e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      let text = reader.result;
+      let parsed;
+      // videos.js (window.SALON_DATA = {...};) or pure JSON
+      const m = text.match(/window\.SALON_DATA\s*=\s*([\s\S]*?);?\s*$/);
+      const jsonStr = m ? m[1] : text;
+      parsed = JSON.parse(jsonStr);
+      if (!parsed.videos) throw new Error('videos がありません');
+      data = parsed;
+      $('setTitle').value = data.settings.siteTitle || '';
+      $('setBadge').value = data.settings.brandInitial || '';
+      render(); markDirty();
+      alert(`読み込みました（${data.videos.length}件）`);
+    } catch(err) {
+      alert('読み込めませんでした: ' + err.message + '\n※ videos.js または JSON を選んでください');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// ── Export ────────────────────────────────────────────────────
+$('exportBtn').addEventListener('click', () => {
+  // apply settings
+  data.settings.siteTitle = $('setTitle').value.trim() || 'Salon Training Hub';
+  data.settings.brandInitial = ($('setBadge').value.trim() || 'S').charAt(0);
+  const newPass = $('setPass').value.trim();
+  if (newPass) data.settings.passwordHash = cyrb53(newPass);
+
+  const header =
+`/* =====================================================================
+   Salon Training Hub — カタログデータ（管理画面から書き出し）
+   このファイルをサーバー上の videos.js と置き換えると公開サイトに反映されます。
+   ===================================================================== */
+
+`;
+  const body = 'window.SALON_DATA = ' + JSON.stringify(data, null, 2) + ';\n';
+  const blob = new Blob([header + body], { type: 'text/javascript' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'videos.js';
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+
+  dirty = false; banner.classList.remove('show');
+  $('setPass').value = '';
+  alert('videos.js を書き出しました。\nダウンロードしたファイルを、サーバー上の videos.js と差し替えてください。');
+});
+
+// warn on leave with unsaved changes
+window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue=''; } });
+
+// init
+render();
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>

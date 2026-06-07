@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Salon Training Hub</title>
+<style>
+  :root {
+    --primary: #1a1a1a;
+    --accent: #c9a96e;
+    --accent-light: #f5edd8;
+    --bg: #f8f7f5;
+    --card-bg: #ffffff;
+    --text: #2d2d2d;
+    --text-muted: #888;
+    --border: #e8e4de;
+    --tag-bg: #f0ece4;
+    --radius: 12px;
+    --shadow: 0 2px 12px rgba(0,0,0,0.08);
+    --header-h: 56px;
+    --search-h: 56px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: -apple-system, 'Hiragino Kaku Gothic ProN', 'Noto Sans JP', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ── Login gate ── */
+  .gate {
+    position: fixed; inset: 0; z-index: 500;
+    background: var(--primary);
+    display: flex; align-items: center; justify-content: center;
+    padding: 24px;
+  }
+  .gate-box { width: 100%; max-width: 340px; text-align: center; color: white; }
+  .gate-logo { font-size: 22px; font-weight: 700; letter-spacing: 0.04em; margin-bottom: 6px; }
+  .gate-logo span { color: var(--accent); }
+  .gate-sub { font-size: 13px; color: #b8b4ad; margin-bottom: 28px; }
+  .gate input {
+    width: 100%; padding: 13px 16px; border-radius: 10px; border: none;
+    font-size: 16px; font-family: inherit; margin-bottom: 12px; outline: none;
+    text-align: center; letter-spacing: 0.05em;
+  }
+  .gate button {
+    width: 100%; padding: 13px; border-radius: 10px; border: none;
+    background: var(--accent); color: var(--primary);
+    font-size: 15px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .gate-error { color: #ff8a80; font-size: 12.5px; height: 16px; margin-top: 10px; }
+
+  /* ── Header ── */
+  header {
+    background: var(--primary); color: white; padding: 0 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    height: var(--header-h); position: sticky; top: 0; z-index: 100;
+  }
+  .logo { font-size: 17px; font-weight: 700; letter-spacing: 0.04em; }
+  .logo span { color: var(--accent); }
+  .header-right { display: flex; align-items: center; gap: 10px; }
+  .user-badge {
+    width: 32px; height: 32px; border-radius: 50%; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 700; color: var(--primary); cursor: pointer; flex-shrink: 0;
+  }
+  .filter-btn {
+    display: flex; align-items: center; gap: 5px; padding: 6px 12px;
+    border: 1.5px solid rgba(255,255,255,0.3); border-radius: 20px;
+    background: transparent; color: white; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+
+  /* ── Search ── */
+  .search-section {
+    background: white; border-bottom: 1px solid var(--border); padding: 10px 16px;
+    position: sticky; top: var(--header-h); z-index: 90;
+  }
+  .search-row { display: flex; gap: 8px; align-items: center; }
+  .search-wrap { flex: 1; position: relative; }
+  .search-wrap input {
+    width: 100%; padding: 9px 12px 9px 36px; border: 1.5px solid var(--border);
+    border-radius: 8px; font-size: 14px; outline: none; font-family: inherit;
+    background: var(--bg); color: var(--text); -webkit-appearance: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); background: white; }
+  .search-icon {
+    position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+    color: var(--text-muted); font-size: 15px; pointer-events: none;
+  }
+  .sort-select {
+    padding: 9px 8px; border: 1.5px solid var(--border); border-radius: 8px;
+    font-size: 12px; font-family: inherit; outline: none; cursor: pointer;
+    background: white; color: var(--text); -webkit-appearance: none; appearance: none;
+    min-width: 80px; text-align: center;
+  }
+
+  /* ── Category Tabs (mobile) ── */
+  .cat-tabs {
+    background: white; border-bottom: 1px solid var(--border);
+    position: sticky; top: calc(var(--header-h) + var(--search-h)); z-index: 80;
+    overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+  }
+  .cat-tabs::-webkit-scrollbar { display: none; }
+  .cat-tabs-inner { display: flex; padding: 0 16px; gap: 0; min-width: max-content; }
+  .cat-tab {
+    padding: 12px 14px; font-size: 13px; font-weight: 600; color: var(--text-muted);
+    cursor: pointer; white-space: nowrap; border-bottom: 2.5px solid transparent;
+    transition: color 0.15s, border-color 0.15s; background: none;
+    border-top: none; border-left: none; border-right: none; font-family: inherit;
+    -webkit-appearance: none; display: flex; align-items: center; gap: 5px;
+  }
+  .cat-tab.active { color: var(--primary); border-bottom-color: var(--accent); }
+  .cat-tab .tab-count {
+    font-size: 10px; font-weight: 700; background: var(--tag-bg);
+    color: var(--text-muted); padding: 1px 6px; border-radius: 10px;
+  }
+  .cat-tab.active .tab-count { background: var(--accent-light); color: var(--primary); }
+
+  /* ── Sub-filter chips ── */
+  .sub-filters {
+    padding: 10px 16px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: none; display: flex; gap: 7px; background: var(--bg);
+  }
+  .sub-filters::-webkit-scrollbar { display: none; }
+  .chip {
+    padding: 6px 13px; border: 1.5px solid var(--border); border-radius: 20px;
+    font-size: 12px; font-weight: 500; cursor: pointer; background: white;
+    color: var(--text); white-space: nowrap; font-family: inherit;
+    -webkit-appearance: none; flex-shrink: 0; transition: all 0.15s;
+  }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: 700; }
+
+  /* ── Content ── */
+  .content { padding: 12px 16px 80px; }
+  .section-header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 14px; }
+  .section-header h2 { font-size: 16px; font-weight: 700; }
+  .result-count { font-size: 12px; color: var(--text-muted); }
+
+  /* ── Grid ── */
+  .video-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+
+  /* ── Video Card ── */
+  .video-card {
+    background: var(--card-bg); border-radius: var(--radius); overflow: hidden;
+    box-shadow: var(--shadow); cursor: pointer; border: 1px solid var(--border);
+    transition: transform 0.15s, box-shadow 0.15s; -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .video-card:active { transform: scale(0.97); }
+  .thumb { position: relative; aspect-ratio: 16/9; overflow: hidden; background: #ddd; }
+  .thumb-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center; font-size: 32px;
+  }
+  .thumb-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .play-overlay {
+    position: absolute; inset: 0; display: flex; align-items: center;
+    justify-content: center; background: rgba(0,0,0,0.15);
+  }
+  .play-circle {
+    width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,0.85);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .play-circle svg { width: 18px; height: 18px; fill: var(--primary); margin-left: 2px; }
+  .duration {
+    position: absolute; bottom: 6px; right: 6px; background: rgba(0,0,0,0.75);
+    color: white; font-size: 10px; padding: 2px 5px; border-radius: 3px; font-weight: 600;
+  }
+  .level-badge { position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
+  .level-beginner { background: #4caf50; color: white; }
+  .level-middle { background: #ff9800; color: white; }
+  .level-advanced { background: #e91e63; color: white; }
+  .corner-badges { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
+  .new-badge { background: #e91e63; color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; letter-spacing: 0.04em; }
+  .done-flag { background: #4caf50; color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
+  .later-flag { background: rgba(0,0,0,0.6); color: white; font-size: 9px; font-weight: 700; padding: 2px 6px; border-radius: 3px; }
+
+  .card-body { padding: 10px; }
+  .card-title {
+    font-size: 12.5px; font-weight: 700; line-height: 1.4; margin-bottom: 6px;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .card-instructor { display: flex; align-items: center; gap: 4px; font-size: 10.5px; color: var(--text-muted); overflow: hidden; }
+  .avatar-sm {
+    width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-size: 9px; font-weight: 700; color: white; flex-shrink: 0;
+  }
+  .instructor-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 90px; }
+  .card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 7px; }
+  .tag { font-size: 10px; background: var(--tag-bg); color: #666; padding: 2px 6px; border-radius: 3px; }
+
+  /* ── Empty ── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text-muted); }
+  .empty-state .ei { font-size: 44px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ── Filter Drawer (mobile) ── */
+  .drawer-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 150; opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+  .drawer-overlay.open { opacity: 1; pointer-events: all; }
+  .drawer {
+    position: absolute; bottom: 0; left: 0; right: 0; background: white;
+    border-radius: 20px 20px 0 0; padding: 0 0 env(safe-area-inset-bottom, 16px);
+    max-height: 80vh; overflow-y: auto; transform: translateY(100%); transition: transform 0.28s ease;
+  }
+  .drawer-overlay.open .drawer { transform: translateY(0); }
+  .drawer-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 12px auto 4px; }
+  .drawer-title { font-size: 14px; font-weight: 700; padding: 8px 20px 16px; }
+  .drawer-section { padding: 0 20px 16px; }
+  .drawer-section-label { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  .drawer-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  .drawer-chip {
+    padding: 8px 16px; border: 1.5px solid var(--border); border-radius: 20px;
+    font-size: 13px; cursor: pointer; background: white; color: var(--text);
+    font-family: inherit; -webkit-appearance: none; transition: all 0.15s;
+  }
+  .drawer-chip.active { background: var(--accent); border-color: var(--accent); color: white; font-weight: 700; }
+  .drawer-divider { height: 1px; background: var(--border); margin: 4px 0 16px; }
+  .drawer-reset {
+    display: block; width: calc(100% - 40px); margin: 0 20px 16px; padding: 13px;
+    border: 1.5px solid var(--border); border-radius: 10px; background: white;
+    color: var(--text); font-size: 14px; font-weight: 600; cursor: pointer;
+    font-family: inherit; text-align: center;
+  }
+
+  /* ── Modal ── */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200;
+    display: flex; align-items: flex-end; opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: white; width: 100%; border-radius: 20px 20px 0 0; max-height: 94vh;
+    overflow-y: auto; transform: translateY(40px); transition: transform 0.2s;
+    padding-bottom: env(safe-area-inset-bottom, 16px);
+  }
+  .modal-overlay.open .modal { transform: translateY(0); }
+  .modal-video { aspect-ratio: 16/9; overflow: hidden; border-radius: 20px 20px 0 0; background: #000; position: relative; }
+  .modal-video iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .modal-video .no-video {
+    width: 100%; height: 100%; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; color: #aaa; font-size: 13px; gap: 8px;
+  }
+  .modal-body { padding: 16px 16px 8px; }
+  .modal-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 12px; }
+  .modal-title { font-size: 17px; font-weight: 700; line-height: 1.3; flex: 1; margin-right: 12px; }
+  .modal-close {
+    background: var(--tag-bg); border: none; cursor: pointer; width: 30px; height: 30px;
+    border-radius: 50%; font-size: 16px; color: var(--text); flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-meta { display: flex; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .modal-meta-item { display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--text-muted); }
+  .modal-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); margin-bottom: 6px; }
+  .modal-desc { font-size: 13.5px; line-height: 1.7; color: #555; margin-bottom: 16px; white-space: pre-wrap; }
+  .modal-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
+  .modal-tag {
+    padding: 6px 13px; border-radius: 20px; font-size: 12px; font-weight: 600;
+    background: var(--accent-light); color: var(--primary); cursor: pointer; border: none; font-family: inherit;
+  }
+  .modal-actions { display: flex; gap: 8px; margin-bottom: 20px; }
+  .btn-toggle {
+    flex: 1; padding: 13px; border: 1.5px solid var(--border); background: white;
+    color: var(--text); border-radius: 10px; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+  .btn-toggle.on { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn-toggle.done.on { background: #4caf50; border-color: #4caf50; }
+  .related-item { display: flex; gap: 10px; padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer; }
+  .related-thumb {
+    width: 76px; height: 43px; border-radius: 6px; flex-shrink: 0; display: flex;
+    align-items: center; justify-content: center; font-size: 20px; overflow: hidden; position: relative; background: #ddd;
+  }
+  .related-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .related-info { flex: 1; min-width: 0; }
+  .related-title { font-size: 12.5px; font-weight: 600; line-height: 1.3; margin-bottom: 3px; }
+  .related-sub { font-size: 11px; color: var(--text-muted); }
+
+  /* ── Desktop override ── */
+  @media (min-width: 768px) {
+    :root { --header-h: 60px; --search-h: 60px; }
+    header { padding: 0 24px; }
+    .filter-btn { display: none; }
+    .search-section { padding: 12px 24px; }
+    .search-wrap input { font-size: 14px; padding: 10px 16px 10px 40px; }
+    .sort-select { min-width: 110px; font-size: 13px; padding: 10px 14px; }
+    .cat-tabs { display: none; }
+    .sub-filters { display: none; }
+    .page-body { display: flex; }
+    .sidebar {
+      display: block !important; width: 220px; flex-shrink: 0;
+      border-right: 1px solid var(--border); padding: 20px 0; background: white;
+      position: sticky; top: calc(var(--header-h) + var(--search-h));
+      height: calc(100vh - var(--header-h) - var(--search-h)); overflow-y: auto;
+    }
+    .sidebar-section { margin-bottom: 6px; }
+    .sidebar-title { font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--text-muted); text-transform: uppercase; padding: 0 18px 8px; }
+    .sidebar-item {
+      display: flex; align-items: center; gap: 10px; padding: 9px 18px; cursor: pointer;
+      font-size: 13px; color: var(--text); transition: background 0.15s; border-left: 3px solid transparent;
+    }
+    .sidebar-item:hover { background: var(--accent-light); }
+    .sidebar-item.active { background: var(--accent-light); border-left-color: var(--accent); font-weight: 600; color: var(--primary); }
+    .sidebar-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+    .sidebar-item.active .sidebar-dot { background: var(--accent); }
+    .sb-count { margin-left: auto; font-size: 11px; color: var(--text-muted); background: var(--tag-bg); padding: 1px 7px; border-radius: 10px; }
+    .sidebar-divider { height: 1px; background: var(--border); margin: 10px 0; }
+    .content { padding: 24px; flex: 1; overflow: hidden; }
+    .video-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+    .card-title { font-size: 13.5px; }
+    .modal-overlay { align-items: center; padding: 20px; }
+    .modal { max-width: 720px; border-radius: 16px; max-height: 90vh; margin: auto; }
+    .modal-video { border-radius: 16px 16px 0 0; }
+    .modal-body { padding: 24px; }
+    .modal-title { font-size: 20px; }
+    .modal-desc { font-size: 14px; }
+    .section-header h2 { font-size: 18px; }
+    .video-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.12); }
+  }
+</style>
+</head>
+<body>
+
+<!-- Login gate -->
+<div class="gate" id="gate">
+  <div class="gate-box">
+    <div class="gate-logo">Salon <span>Training</span> Hub</div>
+    <div class="gate-sub">サロン共通パスワードを入力してください</div>
+    <input type="password" id="gateInput" placeholder="パスワード" autocomplete="off">
+    <button id="gateBtn">ログイン</button>
+    <div class="gate-error" id="gateError"></div>
+  </div>
+</div>
+
+<header>
+  <div class="logo">Salon <span>Training</span> Hub</div>
+  <div class="header-right">
+    <button class="filter-btn" id="filterBtn">絞り込み ▾</button>
+    <div class="user-badge" id="brandBadge">S</div>
+  </div>
+</header>
+
+<div class="search-section">
+  <div class="search-row">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="search" id="searchInput" placeholder="動画を検索...">
+    </div>
+    <select class="sort-select" id="sortSelect">
+      <option value="new">新着</option>
+      <option value="duration">時間</option>
+      <option value="level">レベル</option>
+    </select>
+  </div>
+</div>
+
+<!-- Mobile: Category Tabs -->
+<div class="cat-tabs" id="catTabs"><div class="cat-tabs-inner" id="catTabsInner"></div></div>
+
+<!-- Mobile: Sub-filter chips -->
+<div class="sub-filters" id="subFilters"></div>
+
+<!-- Page body -->
+<div class="page-body">
+  <aside class="sidebar" id="sidebar" style="display:none"></aside>
+  <main class="content">
+    <div class="section-header">
+      <h2 id="sectionTitle">すべての動画</h2>
+      <span class="result-count" id="resultCount"></span>
+    </div>
+    <div class="video-grid" id="videoGrid"></div>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <div class="ei">🔍</div>
+      <p>条件に一致する動画が見つかりませんでした</p>
+    </div>
+  </main>
+</div>
+
+<!-- Filter Drawer (mobile) -->
+<div class="drawer-overlay" id="drawerOverlay">
+  <div class="drawer" id="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-title">絞り込み</div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">ヘアタイプ</div>
+      <div class="drawer-chips" id="drawerHairChips"></div>
+    </div>
+    <div class="drawer-divider"></div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">レベル</div>
+      <div class="drawer-chips" id="drawerLevelChips"></div>
+    </div>
+    <div class="drawer-divider"></div>
+    <div class="drawer-section">
+      <div class="drawer-section-label">視聴状況</div>
+      <div class="drawer-chips" id="drawerOtherChips"></div>
+    </div>
+    <button class="drawer-reset" onclick="resetFilters()">絞り込みをリセット</button>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <div class="modal-video" id="modalVideo"></div>
+    <div class="modal-body">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle"></div>
+        <button class="modal-close" id="modalCloseBtn">✕</button>
+      </div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-label">概要</div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-label">タグ</div>
+      <div class="modal-tags" id="modalTags"></div>
+      <div class="modal-actions">
+        <button class="btn-toggle later" id="btnLater">📌 後で見る</button>
+        <button class="btn-toggle done" id="btnDone">✓ 完了にする</button>
+      </div>
+      <div id="relatedList"></div>
+    </div>
+  </div>
+</div>
+
+<script src="videos.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+
+// ── Light gate hash (本格的な認証ではありません) ──────────────
+function cyrb53(str, seed = 0) {
+  let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed;
+  for (let i = 0, ch; i < str.length; i++) {
+    ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507);
+  h1 ^= Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507);
+  h2 ^= Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return 4294967296 * (2097151 & h2) + (h1 >>> 0);
+}
+
+// ── Load data ─────────────────────────────────────────────────
+const DATA = window.SALON_DATA;
+if (!DATA) {
+  document.body.innerHTML = '<div style="padding:40px;text-align:center;font-family:sans-serif;line-height:1.8">videos.js が読み込めませんでした。<br>index.html と同じフォルダに videos.js があるか確認してください。</div>';
+  return;
+}
+const S = DATA.settings;
+const VIDEOS = DATA.videos || [];
+const CATS = S.categories;
+const CAT_BY = Object.fromEntries(CATS.map(c => [c.key, c]));
+const LEVELS = S.levels;
+const LEVEL_BY = Object.fromEntries(LEVELS.map(l => [l.key, l]));
+const HAIR_TAGS = S.hairTypes || [];
+const LEVEL_COLORS = { beginner:'#4caf50', middle:'#ff9800', advanced:'#e91e63' };
+
+document.title = S.siteTitle || 'Salon Training Hub';
+if (S.brandInitial) document.getElementById('brandBadge').textContent = S.brandInitial;
+
+// ── Progress (端末ローカル保存) ───────────────────────────────
+const PKEY = 'salon_progress';
+function loadProg() {
+  try { return JSON.parse(localStorage.getItem(PKEY)) || { done:[], later:[] }; }
+  catch(e) { return { done:[], later:[] }; }
+}
+let prog = loadProg();
+function saveProg() { localStorage.setItem(PKEY, JSON.stringify(prog)); }
+const isDone  = id => prog.done.includes(id);
+const isLater = id => prog.later.includes(id);
+function toggleDone(id) {
+  if (isDone(id)) prog.done = prog.done.filter(x=>x!==id);
+  else { prog.done.push(id); prog.later = prog.later.filter(x=>x!==id); }
+  saveProg();
+}
+function toggleLater(id) {
+  if (isLater(id)) prog.later = prog.later.filter(x=>x!==id);
+  else prog.later.push(id);
+  saveProg();
+}
+
+// ── Helpers ───────────────────────────────────────────────────
+const AVATAR_COLORS = ['#e91e63','#3f51b5','#009688','#ff5722','#9c27b0','#0097a7','#7b6cf6','#c2185b'];
+function instColor(name) {
+  let h = 0; for (let i=0;i<name.length;i++) h = (h*31 + name.charCodeAt(i)) >>> 0;
+  return AVATAR_COLORS[h % AVATAR_COLORS.length];
+}
+const instInitial = name => (name || '?').trim().charAt(0);
+const ytThumb = id => id ? `https://i.ytimg.com/vi/${id}/hqdefault.jpg` : '';
+function catGradient(key) {
+  const c = (CAT_BY[key] && CAT_BY[key].color) || '#999';
+  return `linear-gradient(135deg, ${c}, ${c}99)`;
+}
+function thumbHTML(v) {
+  const cat = CAT_BY[v.category] || {};
+  const img = v.youtubeId
+    ? `<img class="thumb-img" src="${ytThumb(v.youtubeId)}" loading="lazy" onerror="this.style.display='none'">`
+    : '';
+  return `<div class="thumb-bg" style="background:${catGradient(v.category)}">${cat.emoji||'🎬'}</div>${img}`;
+}
+
+// ── Labels ────────────────────────────────────────────────────
+const catLabel = k => k==='all' ? 'すべて' : (CAT_BY[k] ? CAT_BY[k].label : k);
+const levelLabel = k => LEVEL_BY[k] ? LEVEL_BY[k].label : k;
+const CAT_KEYS = ['all', ...CATS.map(c=>c.key)];
+const LEVEL_KEYS = LEVELS.map(l=>l.key);
+
+// ── State ─────────────────────────────────────────────────────
+const st = { category:'all', tag:null, level:null, special:null, search:'', sort:'new' };
+const SPECIALS = [
+  { key:'new',        label:'🆕 NEW' },
+  { key:'incomplete', label:'未完了' },
+  { key:'later',      label:'📌 後で見る' }
+];
+
+// ── DOM refs ──────────────────────────────────────────────────
+const searchInput  = document.getElementById('searchInput');
+const sortSelect   = document.getElementById('sortSelect');
+const videoGrid    = document.getElementById('videoGrid');
+const emptyState   = document.getElementById('emptyState');
+const sectionTitle = document.getElementById('sectionTitle');
+const resultCount  = document.getElementById('resultCount');
+const catTabsInner = document.getElementById('catTabsInner');
+const subFilters   = document.getElementById('subFilters');
+const sidebar      = document.getElementById('sidebar');
+const filterBtn    = document.getElementById('filterBtn');
+const drawerOverlay= document.getElementById('drawerOverlay');
+const modalOverlay = document.getElementById('modalOverlay');
+
+// ── Counts ────────────────────────────────────────────────────
+const catCount = k => k==='all' ? VIDEOS.length : VIDEOS.filter(v=>v.category===k).length;
+const tagCount = t => VIDEOS.filter(v=>(v.tags||[]).includes(t)).length;
+const levCount = l => VIDEOS.filter(v=>v.level===l).length;
+
+// ── Build static UI ───────────────────────────────────────────
+function buildCatTabs() {
+  catTabsInner.innerHTML = CAT_KEYS.map(c =>
+    `<button class="cat-tab${c==='all'?' active':''}" data-cat="${c}" onclick="setCat('${c}')">
+      ${catLabel(c)}<span class="tab-count">${catCount(c)}</span>
+    </button>`).join('');
+}
+function buildSubFilters() {
+  subFilters.innerHTML =
+    SPECIALS.map(s => `<button class="chip" data-sp="${s.key}" onclick="toggleSpecial('${s.key}')">${s.label}</button>`).join('') +
+    LEVEL_KEYS.map(l => `<button class="chip" data-lv="${l}" onclick="toggleLevel('${l}')">${levelLabel(l)}</button>`).join('') +
+    HAIR_TAGS.map(t => `<button class="chip" data-tg="${t}" onclick="toggleTag('${t}')">${t}</button>`).join('');
+}
+function buildDrawer() {
+  document.getElementById('drawerHairChips').innerHTML = HAIR_TAGS.map(t =>
+    `<button class="drawer-chip" data-tg="${t}" onclick="toggleTag('${t}');updateDrawerUI()">${t}</button>`).join('');
+  document.getElementById('drawerLevelChips').innerHTML = LEVEL_KEYS.map(l =>
+    `<button class="drawer-chip" data-lv="${l}" onclick="toggleLevel('${l}');updateDrawerUI()">${levelLabel(l)}</button>`).join('');
+  document.getElementById('drawerOtherChips').innerHTML = SPECIALS.map(s =>
+    `<button class="drawer-chip" data-sp="${s.key}" onclick="toggleSpecial('${s.key}');updateDrawerUI()">${s.label}</button>`).join('');
+}
+function buildSidebar() {
+  let html = `<div class="sidebar-section"><div class="sidebar-title">カテゴリ</div>`;
+  html += CAT_KEYS.map(c =>
+    `<div class="sidebar-item${c==='all'?' active':''}" data-sbcat="${c}" onclick="sidebarCat('${c}')">
+      <span class="sidebar-dot"></span> ${catLabel(c)} <span class="sb-count">${catCount(c)}</span></div>`).join('');
+  html += `</div><div class="sidebar-divider"></div><div class="sidebar-section"><div class="sidebar-title">ヘアタイプ</div>`;
+  html += HAIR_TAGS.map(t =>
+    `<div class="sidebar-item" data-sbtag="${t}" onclick="sidebarTag('${t}')">
+      <span class="sidebar-dot"></span> ${t} <span class="sb-count">${tagCount(t)}</span></div>`).join('');
+  html += `</div><div class="sidebar-divider"></div><div class="sidebar-section"><div class="sidebar-title">レベル</div>`;
+  html += LEVEL_KEYS.map(l =>
+    `<div class="sidebar-item" data-sblv="${l}" onclick="sidebarLevel('${l}')">
+      <span class="sidebar-dot"></span> ${levelLabel(l)} <span class="sb-count">${levCount(l)}</span></div>`).join('');
+  html += `</div><div class="sidebar-divider"></div><div class="sidebar-section"><div class="sidebar-title">視聴状況</div>`;
+  html += SPECIALS.map(s =>
+    `<div class="sidebar-item" data-sbsp="${s.key}" onclick="sidebarSpecial('${s.key}')">
+      <span class="sidebar-dot"></span> ${s.label}</div>`).join('');
+  html += `</div>`;
+  sidebar.innerHTML = html;
+}
+
+// ── Filter actions ────────────────────────────────────────────
+window.setCat = function(c){ st.category=c; st.tag=null; st.level=null; st.special=null; syncUI(); render(); };
+window.toggleTag = function(t){ st.tag = st.tag===t ? null : t; syncUI(); render(); };
+window.toggleLevel = function(l){ st.level = st.level===l ? null : l; syncUI(); render(); };
+window.toggleSpecial = function(s){ st.special = st.special===s ? null : s; syncUI(); render(); };
+window.resetFilters = function(){ st.category='all'; st.tag=null; st.level=null; st.special=null; syncUI(); render(); closeDrawer(); };
+window.sidebarCat = function(c){ setCat(c); };
+window.sidebarTag = function(t){ toggleTag(t); };
+window.sidebarLevel = function(l){ toggleLevel(l); };
+window.sidebarSpecial = function(s){ toggleSpecial(s); };
+
+// ── Sync UI ───────────────────────────────────────────────────
+function syncUI() {
+  document.querySelectorAll('.cat-tab').forEach(t => t.classList.toggle('active', t.dataset.cat === st.category));
+  document.querySelectorAll('#subFilters .chip').forEach(c => {
+    let on=false;
+    if (c.dataset.sp) on = st.special===c.dataset.sp;
+    else if (c.dataset.lv) on = st.level===c.dataset.lv;
+    else if (c.dataset.tg) on = st.tag===c.dataset.tg;
+    c.classList.toggle('active', on);
+  });
+  document.querySelectorAll('.sidebar-item').forEach(i => {
+    let on=false;
+    if (i.dataset.sbcat) on = (i.dataset.sbcat===st.category);
+    else if (i.dataset.sbtag) on = (i.dataset.sbtag===st.tag);
+    else if (i.dataset.sblv) on = (i.dataset.sblv===st.level);
+    else if (i.dataset.sbsp) on = (i.dataset.sbsp===st.special);
+    i.classList.toggle('active', on);
+  });
+  updateDrawerUI();
+}
+function updateDrawerUI() {
+  document.querySelectorAll('.drawer-chip').forEach(c => {
+    let on=false;
+    if (c.dataset.sp) on = st.special===c.dataset.sp;
+    else if (c.dataset.lv) on = st.level===c.dataset.lv;
+    else if (c.dataset.tg) on = st.tag===c.dataset.tg;
+    c.classList.toggle('active', on);
+  });
+}
+
+// ── Filter & sort ─────────────────────────────────────────────
+function getFiltered() {
+  let list = VIDEOS.slice();
+  if (st.category !== 'all') list = list.filter(v => v.category === st.category);
+  if (st.tag)    list = list.filter(v => (v.tags||[]).includes(st.tag));
+  if (st.level)  list = list.filter(v => v.level === st.level);
+  if (st.special === 'new')        list = list.filter(v => v.isNew);
+  if (st.special === 'incomplete') list = list.filter(v => !isDone(v.id));
+  if (st.special === 'later')      list = list.filter(v => isLater(v.id));
+  if (st.search) {
+    const q = st.search.toLowerCase();
+    list = list.filter(v =>
+      (v.title||'').toLowerCase().includes(q) ||
+      (v.tags||[]).some(t => t.toLowerCase().includes(q)) ||
+      catLabel(v.category).includes(q) ||
+      (v.instructor||'').includes(q) ||
+      (v.desc||'').includes(q));
+  }
+  const toSec = d => { const p=(d||'0:0').split(':').map(Number); return (p[0]||0)*60+(p[1]||0); };
+  if (st.sort==='duration') list.sort((a,b)=>toSec(b.duration)-toSec(a.duration));
+  else if (st.sort==='level') {
+    const ord={beginner:0,middle:1,advanced:2};
+    list.sort((a,b)=>(ord[a.level]??9)-(ord[b.level]??9));
+  } else list.sort((a,b)=>(b.isNew?1:0)-(a.isNew?1:0));
+  return list;
+}
+
+// ── Render cards ──────────────────────────────────────────────
+function render() {
+  const list = getFiltered();
+  let title = st.search ? `"${st.search}" の検索結果` : catLabel(st.category);
+  if (st.tag)   title += ' / ' + st.tag;
+  if (st.level) title += ' / ' + levelLabel(st.level);
+  if (st.special) title += ' / ' + (SPECIALS.find(s=>s.key===st.special)||{}).label;
+  sectionTitle.textContent = title;
+  resultCount.textContent  = list.length + '件';
+
+  if (!list.length) { videoGrid.innerHTML=''; emptyState.style.display='block'; return; }
+  emptyState.style.display = 'none';
+  videoGrid.innerHTML = list.map(v => {
+    const done = isDone(v.id), later = isLater(v.id);
+    return `<div class="video-card" onclick="openModal(${v.id})">
+      <div class="thumb">
+        ${thumbHTML(v)}
+        <div class="play-overlay"><div class="play-circle"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+        <span class="duration">${v.duration||''}</span>
+        <span class="level-badge level-${v.level}">${levelLabel(v.level)}</span>
+        <div class="corner-badges">
+          ${done ? '<span class="done-flag">✓ 完了</span>' : ''}
+          ${later && !done ? '<span class="later-flag">📌</span>' : ''}
+          ${v.isNew && !done ? '<span class="new-badge">NEW</span>' : ''}
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="card-title">${v.title||''}</div>
+        <div class="card-footer">
+          <div class="card-instructor">
+            <div class="avatar-sm" style="background:${instColor(v.instructor||'')}">${instInitial(v.instructor)}</div>
+            <span class="instructor-name">${v.instructor||''}</span>
+          </div>
+        </div>
+        <div class="card-tags">${(v.tags||[]).slice(0,2).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Modal ─────────────────────────────────────────────────────
+let currentId = null;
+window.openModal = function(id) {
+  const v = VIDEOS.find(x => x.id === id);
+  if (!v) return;
+  currentId = id;
+
+  const mv = document.getElementById('modalVideo');
+  mv.innerHTML = v.youtubeId
+    ? `<iframe src="https://www.youtube-nocookie.com/embed/${v.youtubeId}?rel=0&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+    : `<div class="no-video">🎬<div>動画が未設定です</div></div>`;
+
+  document.getElementById('modalTitle').textContent = v.title || '';
+  document.getElementById('modalDesc').textContent  = v.desc || '';
+  document.getElementById('modalMeta').innerHTML = `
+    <div class="modal-meta-item">
+      <div class="avatar-sm" style="background:${instColor(v.instructor||'')};width:22px;height:22px;font-size:11px">${instInitial(v.instructor)}</div>
+      ${v.instructor||''}
+    </div>
+    <div class="modal-meta-item">⏱ ${v.duration||''}</div>
+    <div class="modal-meta-item" style="color:${LEVEL_COLORS[v.level]||'#888'};font-weight:700">● ${levelLabel(v.level)}</div>
+    <div class="modal-meta-item">📂 ${catLabel(v.category)}</div>
+    ${v.isNew ? '<div class="modal-meta-item" style="color:#e91e63;font-weight:700">🆕 NEW</div>' : ''}`;
+  document.getElementById('modalTags').innerHTML = (v.tags||[]).map(t =>
+    `<button class="modal-tag" onclick="closeModal();setCat('${v.category}');toggleTag('${t}')">${t}</button>`).join('');
+
+  refreshModalButtons();
+
+  const related = VIDEOS.filter(x => x.id !== id && (x.category===v.category || (x.tags||[]).some(t=>(v.tags||[]).includes(t)))).slice(0,3);
+  const relDiv = document.getElementById('relatedList');
+  relDiv.innerHTML = related.length
+    ? `<div class="modal-label" style="margin-top:12px">関連動画</div>` + related.map(r => {
+        const rc = CAT_BY[r.category] || {};
+        const rimg = r.youtubeId ? `<img src="${ytThumb(r.youtubeId)}" onerror="this.style.display='none'">` : '';
+        return `<div class="related-item" onclick="openModal(${r.id})">
+          <div class="related-thumb" style="background:${catGradient(r.category)}">${rc.emoji||'🎬'}${rimg}</div>
+          <div class="related-info">
+            <div class="related-title">${r.title||''}</div>
+            <div class="related-sub">${r.instructor||''} · ${r.duration||''} · ${levelLabel(r.level)}</div>
+          </div></div>`;
+      }).join('')
+    : '';
+
+  modalOverlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+};
+
+function refreshModalButtons() {
+  const bL = document.getElementById('btnLater');
+  const bD = document.getElementById('btnDone');
+  const later = isLater(currentId), done = isDone(currentId);
+  bL.classList.toggle('on', later);
+  bL.textContent = later ? '📌 後で見る中' : '📌 後で見る';
+  bD.classList.toggle('on', done);
+  bD.textContent = done ? '✓ 完了済み' : '✓ 完了にする';
+}
+document.getElementById('btnLater').onclick = () => { toggleLater(currentId); refreshModalButtons(); };
+document.getElementById('btnDone').onclick  = () => { toggleDone(currentId);  refreshModalButtons(); };
+
+window.closeModal = function() {
+  document.getElementById('modalVideo').innerHTML = '';  // stop playback
+  modalOverlay.classList.remove('open');
+  document.body.style.overflow = '';
+  currentId = null;
+  render();
+};
+
+// ── Drawer ────────────────────────────────────────────────────
+function openDrawer()  { drawerOverlay.classList.add('open'); document.body.style.overflow='hidden'; }
+window.closeDrawer = function(){ drawerOverlay.classList.remove('open'); document.body.style.overflow=''; };
+
+// ── Events ────────────────────────────────────────────────────
+searchInput.addEventListener('input', e => { st.search = e.target.value.trim(); render(); });
+sortSelect.addEventListener('change', e => { st.sort = e.target.value; render(); });
+filterBtn.addEventListener('click', openDrawer);
+drawerOverlay.addEventListener('click', e => { if (e.target===drawerOverlay) closeDrawer(); });
+modalOverlay.addEventListener('click', e => { if (e.target===modalOverlay) closeModal(); });
+document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+document.addEventListener('keydown', e => { if (e.key==='Escape'){ closeModal(); closeDrawer(); } });
+
+// ── Init app (after auth) ─────────────────────────────────────
+function initApp() {
+  buildCatTabs(); buildSubFilters(); buildDrawer(); buildSidebar();
+  syncUI(); render();
+}
+
+// ── Gate ──────────────────────────────────────────────────────
+const AKEY = 'salon_auth';
+const gate = document.getElementById('gate');
+const gateInput = document.getElementById('gateInput');
+const gateErr = document.getElementById('gateError');
+function passOK() { gate.style.display='none'; initApp(); }
+function tryPass() {
+  if (cyrb53(gateInput.value) === S.passwordHash) {
+    localStorage.setItem(AKEY, String(S.passwordHash));
+    passOK();
+  } else {
+    gateErr.textContent = 'パスワードが違います';
+    gateInput.value=''; gateInput.focus();
+  }
+}
+document.getElementById('gateBtn').addEventListener('click', tryPass);
+gateInput.addEventListener('keydown', e => { if (e.key==='Enter') tryPass(); });
+
+if (localStorage.getItem(AKEY) === String(S.passwordHash)) passOK();
+else setTimeout(()=>gateInput.focus(), 100);
+
+}); // end DOMContentLoaded
+</script>
+</body>
+</html>
