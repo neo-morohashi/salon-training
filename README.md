@@ -82,10 +82,12 @@
 
 ランニングコストをかけずに公開できます。**オーナー側のアカウント**で行うことで、所有権もオーナー側に残ります。
 
-### GitHub Pages の手順（無料）
+> **はじめての方・ノンエンジニアの方へ**：画面の通りに進める超やさしい版を別ファイル **`公開のしかた.md`** に用意しました。コマンド不要の「GitHubサイトだけで公開」手順と、「Claude Code にお願いする」手順の両方を載せています。まずはそちらを見るのがおすすめです。
+
+### GitHub Pages の手順（無料・要約）
 1. GitHub アカウントを作る（無料）
 2. 新しいリポジトリを作成（例：`salon-training`）。Public でOK
-3. このフォルダの中身（`index.html` / `videos.js` / `admin.html` / `README.md`）をアップロード
+3. このフォルダの中身（`index.html` / `videos.js` / `admin.html` と各ドキュメント）をアップロード
 4. リポジトリの **Settings → Pages** で、Branch を `main` / フォルダを `/(root)` にして Save
 5. 数分後 `https://<ユーザー名>.github.io/salon-training/` で公開されます
 
